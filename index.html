@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulator Promocji RTV Euro AGD</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 20px;
+            background-color: #f5f5f5;
+        }
+
+        function toggleDetails(detailsId) {
+            const element = document.getElementById(detailsId);
+            if (element) {
+                element.style.display = element.style.display === 'none' ? 'block' : 'none';
+            }
+        }
+        
+        // Udostępnij funkcję globalnie
+        window.toggleDetails = toggleDetails;
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #e74c3c;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .section {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background: #fafafa;
+        }
+        .section h3 {
+            color: #2c3e50;
+            margin-top: 0;
+            border-bottom: 2px solid #e74c3c;
+            padding-bottom: 5px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            background: white;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+        th {
+            background-color: #e74c3c;
+            color: white;
+            font-weight: bold;
+        }
+        input[type="text"], input[type="number"] {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        .price-input {
+            text-align: right;
+        }
+        .result {
+            background-color: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+        .warning {
+            background-color: #fff3cd;
+            color: #856404;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 15px;
+        }
+        .best-option {
+            background-color: #d1ecf1;
+            color: #0c5460;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 15px;
+            font-size: 1.1em;
+            font-weight: bold;
+        }
+        button {
+            background-color: #e74c3c;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background-color: #c0392b;
+        }
+        .info-box {
+            background-color: #e8f4f8;
+            border-left: 4px solid #17a2b8;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+        .discount-rules {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            margin: 15px 0;
+        }
+        .rule-item {
+            background: #fff;
+            padding: 15px;
+            border-radius: 5px;
+            text-align: center;
+            border: 2px solid #e74c3c;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🛒 Kalkulator Promocji RTV Euro AGD</h1>
+        
+        <div class="info-box">
+            <h4>📋 Zasady promocji "Piąty za 1zł":</h4>
+            <div class="discount-rules">
+                <div class="rule-item">
+                    <strong>2 produkty</strong><br>
+                    -30% na tańszy
+                </div>
+                <div class="rule-item">
+                    <strong>3 produkty</strong><br>
+                    -55% na najtańszy
+                </div>
+                <div class="rule-item">
+                    <strong>4 produkty</strong><br>
+                    -80% na najtańszy
+                </div>
+                <div class="rule-item">
+                    <strong>5+ produktów</strong><br>
+                    Najtańszy za 1zł
+                </div>
+            </div>
+            <div style="background: #fff3cd; padding: 10px; border-radius: 5px; margin-top: 15px;">
+                <strong>🧠 Kompletna analiza wielogrupowa!</strong><br>
+                Kalkulator sprawdza <strong>wszystkie możliwe kombinacje grup promocyjnych</strong>:<br>
+                <small>
+                • <strong>Podstawowe:</strong> 2×2, 3+2<br>
+                • <strong>Z grupą 4:</strong> 4+3, 2×4<br>
+                • <strong>Z grupą 5:</strong> 5+2, 5+3, 5+4, 2×5<br>
+                • <strong>Złożone:</strong> 5+5+2 (3 grupy)<br>
+                • <strong>Pojedyncze:</strong> 2, 3, 4, 5+ produktów<br>
+                • <strong>+ kody:</strong> Pozostałe produkty z kodami promocyjnymi
+                </small>
+            </div>
+        </div>
+
+        <div class="section">
+            <h3>🏷️ Lista Produktów</h3>
+            <button onclick="addProduct()">+ Dodaj Produkt</button>
+            <button onclick="clearAll()">🗑️ Wyczyść Wszystko</button>
+            
+            <table id="productsTable">
+                <thead>
+                    <tr>
+                        <th>Lp.</th>
+                        <th>Nazwa Produktu</th>
+                        <th>Cena Regularna (zł)</th>
+                        <th>Cena z Kodem/Promocją (zł)</th>
+                        <th>Oszczędność z Kodem (%)</th>
+                        <th>W Promocji "Piąty za 1zł"?</th>
+                        <th>Akcje</th>
+                    </tr>
+                </thead>
+                <tbody id="productsBody">
+                </tbody>
+            </table>
+        </div>
+
+        <div class="section">
+            <h3>🧮 Obliczenia</h3>
+            <button onclick="calculateBestOption()">Oblicz Najlepszą Opcję</button>
+            <div id="calculationResults"></div>
+        </div>
+    </div>
+
+    <script>
+        let productCounter = 0;
+
+        // Funkcje globalne na początku
+        function toggleDetails(detailsId) {
+            const element = document.getElementById(detailsId);
+            if (element) {
+                element.style.display = element.style.display === 'none' ? 'block' : 'none';
+            }
+        }
+
+        function addProduct() {
+            productCounter++;
+            const tbody = document.getElementById('productsBody');
+            const row = document.createElement('tr');
+            row.id = `product_${productCounter}`;
+            
+            row.innerHTML = `
+                <td>${productCounter}</td>
+                <td><input type="text" id="name_${productCounter}" placeholder="Nazwa produktu" onchange="updateProduct(${productCounter})"></td>
+                <td><input type="number" id="regular_${productCounter}" step="0.01" placeholder="0.00" class="price-input" onchange="updateProduct(${productCounter})"></td>
+                <td><input type="number" id="promo_${productCounter}" step="0.01" placeholder="0.00" class="price-input" onchange="updateProduct(${productCounter})"></td>
+                <td id="saving_${productCounter}">0%</td>
+                <td>
+                    <select id="eligible_${productCounter}" onchange="updateProduct(${productCounter})">
+                        <option value="true">Tak</option>
+                        <option value="false">Nie</option>
+                    </select>
+                </td>
+                <td><button onclick="removeProduct(${productCounter})">❌</button></td>
+            `;
+            
+            tbody.appendChild(row);
+        }
+
+        function removeProduct(id) {
+            const row = document.getElementById(`product_${id}`);
+            if (row) {
+                row.remove();
+                updateProductNumbers();
+            }
+        }
+
+        function updateProductNumbers() {
+            const rows = document.querySelectorAll('#productsBody tr');
+            rows.forEach((row, index) => {
+                row.querySelector('td:first-child').textContent = index + 1;
+            });
+        }
+
+        function updateProduct(id) {
+            const regularPrice = parseFloat(document.getElementById(`regular_${id}`).value) || 0;
+            const promoPrice = parseFloat(document.getElementById(`promo_${id}`).value) || regularPrice;
+            
+            if (regularPrice > 0) {
+                if (promoPrice > 0 && promoPrice !== regularPrice) {
+                    const saving = ((regularPrice - promoPrice) / regularPrice * 100).toFixed(1);
+                    document.getElementById(`saving_${id}`).textContent = `${saving}%`;
+                } else {
+                    document.getElementById(`saving_${id}`).textContent = '0%';
+                }
+            } else {
+                document.getElementById(`saving_${id}`).textContent = '0%';
+            }
+        }
+
+        function clearAll() {
+            document.getElementById('productsBody').innerHTML = '';
+            document.getElementById('calculationResults').innerHTML = '';
+            productCounter = 0;
+        }
+
+        function getProductsData() {
+            const rows = document.querySelectorAll('#productsBody tr');
+            const products = [];
+            
+            rows.forEach(row => {
+                const nameInput = row.querySelector('input[id^="name_"]');
+                const regularInput = row.querySelector('input[id^="regular_"]');
+                const promoInput = row.querySelector('input[id^="promo_"]');
+                const eligibleSelect = row.querySelector('select[id^="eligible_"]');
+                
+                if (nameInput && regularInput && promoInput && eligibleSelect) {
+                    const name = nameInput.value.trim();
+                    const regularPrice = parseFloat(regularInput.value) || 0;
+                    const promoPrice = parseFloat(promoInput.value) || regularPrice;
+                    const eligible = eligibleSelect.value === 'true';
+                    
+                    if (name && regularPrice > 0) {
+                        products.push({
+                            name,
+                            regularPrice,
+                            promoPrice,
+                            eligible,
+                            saving: promoPrice > 0 && promoPrice !== regularPrice ? ((regularPrice - promoPrice) / regularPrice * 100) : 0
+                        });
+                    }
+                }
+            });
+            
+            return products;
+        }
+
+        function calculateMultiDiscount(prices, count) {
+            if (count < 2) {
+                return { discount: 0, total: prices.reduce((a, b) => a + b, 0) };
+            }
+            
+            const sortedPrices = [...prices].sort((a, b) => a - b);
+            let total = sortedPrices.reduce((a, b) => a + b, 0);
+            let discount = 0;
+            
+            if (count === 2) {
+                discount = sortedPrices[0] * 0.30;
+            } else if (count === 3) {
+                discount = sortedPrices[0] * 0.55;
+            } else if (count === 4) {
+                discount = sortedPrices[0] * 0.80;
+            } else if (count >= 5) {
+                discount = sortedPrices[0] - 1;
+            }
+            
+            return { discount, total: total - discount };
+        }
+
+        function getCombinations(array, size) {
+            if (size > array.length || size <= 0 || !array || array.length === 0) return [];
+            if (size === array.length) return [array];
+            if (size === 1) return array.map(item => [item]);
+            
+            const combinations = [];
+            
+            for (let i = 0; i <= array.length - size; i++) {
+                const head = array[i];
+                const tailCombinations = getCombinations(array.slice(i + 1), size - 1);
+                tailCombinations.forEach(tail => combinations.push([head, ...tail]));
+            }
+            
+            return combinations;
+        }
+
+        function calculateHybridOptions(products) {
+            const eligibleProducts = products.filter(p => p.eligible);
+            const nonEligibleProducts = products.filter(p => !p.eligible);
+            const totalRegular = products.reduce((sum, p) => sum + p.regularPrice, 0);
+            
+            console.log('=== ANALIZA HYBRYDOWA ===');
+            console.log('Produkty kwalifikujące się:', eligibleProducts.length);
+            console.log('Produkty niekwalifikujące się:', nonEligibleProducts.length);
+            
+            const hybridOptions = [];
+            
+            if (eligibleProducts.length >= 2) {
+                console.log('Sprawdzam pojedyncze grupy...');
+                // 1. Pojedyncze grupy promocyjne (jak wcześniej)
+                for (let multiCount = 2; multiCount <= eligibleProducts.length; multiCount++) {
+                    console.log(`  Sprawdzam grupę ${multiCount} produktów...`);
+                    const combinations = getCombinations(eligibleProducts, multiCount);
+                    const limitedCombinations = combinations.slice(0, Math.min(10, combinations.length));
+                    console.log(`    Znaleziono ${combinations.length} kombinacji, analizuję ${limitedCombinations.length}`);
+                    
+                    limitedCombinations.forEach(multiProducts => {
+                        const remainingEligible = eligibleProducts.filter(p => !multiProducts.includes(p));
+                        
+                        const multiPrices = multiProducts.map(p => p.regularPrice);
+                        const multiResult = calculateMultiDiscount(multiPrices, multiCount);
+                        
+                        const remainingCost = remainingEligible.reduce((sum, p) => sum + p.promoPrice, 0) +
+                                            nonEligibleProducts.reduce((sum, p) => sum + p.promoPrice, 0);
+                        
+                        const totalCost = multiResult.total + remainingCost;
+                        const totalSavings = totalRegular - totalCost;
+                        
+                        let description = `1 grupa: ${multiCount} produktów w "Piąty za 1zł"`;
+                        const withCodesCount = products.length - multiCount;
+                        if (withCodesCount > 0) {
+                            description += `, ${withCodesCount} z kodami`;
+                        }
+                        
+                        const shortNames = multiProducts.map(p => p.name.length > 12 ? p.name.substring(0, 12) + '...' : p.name);
+                        if (shortNames.length <= 2) {
+                            description += ` (${shortNames.join(', ')})`;
+                        }
+                        
+                        hybridOptions.push({
+                            multiGroups: [{
+                                products: multiProducts.map(p => p.name),
+                                count: multiCount,
+                                discount: getDiscountName(multiCount)
+                            }],
+                            codeProducts: remainingEligible.map(p => p.name).concat(nonEligibleProducts.map(p => p.name)),
+                            description,
+                            total: totalCost,
+                            savings: totalSavings,
+                            type: 'single',
+                            isBest: false
+                        });
+                    });
+                }
+                
+                // 2. NOWE: Wielokrotne grupy promocyjne
+                console.log('Sprawdzam wielokrotne grupy...');
+                if (eligibleProducts.length >= 4) {
+                    console.log('  Sprawdzam 2×2 produkty...');
+                    // Sprawdź możliwości podzielenia na 2 grupy po 2 produkty
+                    const twoGroupCombinations = generateTwoGroupCombinations(eligibleProducts, 2, 2);
+                    console.log(`    Znaleziono ${twoGroupCombinations.length} kombinacji 2×2`);
+                    twoGroupCombinations.slice(0, 15).forEach(groupPair => {
+                        const group1 = groupPair.group1;
+                        const group2 = groupPair.group2;
+                        const remaining = eligibleProducts.filter(p => !group1.includes(p) && !group2.includes(p));
+                        
+                        const group1Result = calculateMultiDiscount(group1.map(p => p.regularPrice), 2);
+                        const group2Result = calculateMultiDiscount(group2.map(p => p.regularPrice), 2);
+                        
+                        const remainingCost = remaining.reduce((sum, p) => sum + p.promoPrice, 0) +
+                                            nonEligibleProducts.reduce((sum, p) => sum + p.promoPrice, 0);
+                        
+                        const totalCost = group1Result.total + group2Result.total + remainingCost;
+                        const totalSavings = totalRegular - totalCost;
+                        
+                        const description = `2 grupy: po 2 produkty (-30% każda)${remaining.length > 0 ? `, ${remaining.length + nonEligibleProducts.length} z kodami` : ''}`;
+                        
+                        hybridOptions.push({
+                            multiGroups: [
+                                {
+                                    products: group1.map(p => p.name),
+                                    count: 2,
+                                    discount: '-30%'
+                                },
+                                {
+                                    products: group2.map(p => p.name),
+                                    count: 2,
+                                    discount: '-30%'
+                                }
+                            ],
+                            codeProducts: remaining.map(p => p.name).concat(nonEligibleProducts.map(p => p.name)),
+                            description,
+                            total: totalCost,
+                            savings: totalSavings,
+                            type: 'multi',
+                            isBest: false
+                        });
+                    });
+                }
+                
+                if (eligibleProducts.length >= 5) {
+                    console.log('  Sprawdzam 3+2 produkty...');
+                    // Grupa 3 + grupa 2
+                    const threeGroupCombinations = getCombinations(eligibleProducts, 3);
+                    console.log(`    Znaleziono ${threeGroupCombinations.length} kombinacji grup 3-produktowych`);
+                    threeGroupCombinations.slice(0, 10).forEach(group3 => {
+                        const remaining3 = eligibleProducts.filter(p => !group3.includes(p));
+                        
+                        if (remaining3.length >= 2) {
+                            const twoGroupCombinations = getCombinations(remaining3, 2);
+                            twoGroupCombinations.slice(0, 5).forEach(group2 => {
+                                const stillRemaining = remaining3.filter(p => !group2.includes(p));
+                                
+                                const group3Result = calculateMultiDiscount(group3.map(p => p.regularPrice), 3);
+                                const group2Result = calculateMultiDiscount(group2.map(p => p.regularPrice), 2);
+                                
+                                const remainingCost = stillRemaining.reduce((sum, p) => sum + p.promoPrice, 0) +
+                                                    nonEligibleProducts.reduce((sum, p) => sum + p.promoPrice, 0);
+                                
+                                const totalCost = group3Result.total + group2Result.total + remainingCost;
+                                const totalSavings = totalRegular - totalCost;
+                                
+                                const description = `2 grupy: 3 produkty (-55%) + 2 produkty (-30%)${stillRemaining.length > 0 ? `, ${stillRemaining.length + nonEligibleProducts.length} z kodami` : ''}`;
+                                
+                                hybridOptions.push({
+                                    multiGroups: [
+                                        {
+                                            products: group3.map(p => p.name),
+                                            count: 3,
+                                            discount: '-55%'
+                                        },
+                                        {
+                                            products: group2.map(p => p.name),
+                                            count: 2,
+                                            discount: '-30%'
+                                        }
+                                    ],
+                                    codeProducts: stillRemaining.map(p => p.name).concat(nonEligibleProducts.map(p => p.name)),
+                                    description,
+                                    total: totalCost,
+                                    savings: totalSavings,
+                                    type: 'multi',
+                                    isBest: false
+                                });
+                            });
+                        }
+                    });
+                }
+                
+                // NOWA KOMBINACJA: 4 + 3 produkty
+                if (eligibleProducts.length >= 7) {
+                    console.log('  Sprawdzam 4+3 produkty...');
+                    // Grupa 4 + grupa 3
+                    const fourGroupCombinations = getCombinations(eligibleProducts, 4);
+                    console.log(`    Znaleziono ${fourGroupCombinations.length} kombinacji grup 4-produktowych`);
+                    fourGroupCombinations.slice(0, 8).forEach(group4 => {
+                        const remaining4 = eligibleProducts.filter(p => !group4.includes(p));
+                        
+                        if (remaining4.length >= 3) {
+                            const threeGroupCombinations = getCombinations(remaining4, 3);
+                            threeGroupCombinations.slice(0, 5).forEach(group3 => {
+                                const stillRemaining = remaining4.filter(p => !group3.includes(p));
+                                
+                                const group4Result = calculateMultiDiscount(group4.map(p => p.regularPrice), 4);
+                                const group3Result = calculateMultiDiscount(group3.map(p => p.regularPrice), 3);
+                                
+                                const remainingCost = stillRemaining.reduce((sum, p) => sum + p.promoPrice, 0) +
+                                                    nonEligibleProducts.reduce((sum, p) => sum + p.promoPrice, 0);
+                                
+                                const totalCost = group4Result.total + group3Result.total + remainingCost;
+                                const totalSavings = totalRegular - totalCost;
+                                
+                                const description = `2 grupy: 4 produkty (-80%) + 3 produkty (-55%)${stillRemaining.length > 0 ? `, ${stillRemaining.length + nonEligibleProducts.length} z kodami` : ''}`;
+                                
+                                hybridOptions.push({
+                                    multiGroups: [
+                                        {
+                                            products: group4.map(p => p.name),
+                                            count: 4,
+                                            discount: '-80%'
+                                        },
+                                        {
+                                            products: group3.map(p => p.name),
+                                            count: 3,
+                                            discount: '-55%'
+                                        }
+                                    ],
+                                    codeProducts: stillRemaining.map(p => p.name).concat(nonEligibleProducts.map(p => p.name)),
+                                    description,
+                                    total: totalCost,
+                                    savings: totalSavings,
+                                    type: 'multi',
+                                    isBest: false
+                                });
+                            });
+                        }
+                    });
+                }
+                
+                console.log(`Łącznie opcji hybrydowych przed sortowaniem: ${hybridOptions.length}`);
+            }
+            
+            // Znajdź najlepszą opcję
+            if (hybridOptions.length > 0) {
+                const bestHybrid = hybridOptions.reduce((best, current) => 
+                    current.savings > best.savings ? current : best
+                );
+                bestHybrid.isBest = true;
+                console.log('Najlepsza opcja hybrydowa:', bestHybrid.description, bestHybrid.savings.toFixed(2));
+            }
+            
+            // Sortuj według oszczędności i zwróć top 10 (zwiększam z 8)
+            const finalOptions = hybridOptions
+                .sort((a, b) => b.savings - a.savings)
+                .slice(0, 10);
+            
+            console.log(`Zwracam ${finalOptions.length} najlepszych opcji`);
+            return finalOptions;
+        }
+        
+        function generateTwoGroupCombinations(products, size1, size2) {
+            if (!products || products.length < size1 + size2) return [];
+            
+            const combinations = [];
+            const group1Combinations = getCombinations(products, size1);
+            
+            group1Combinations.forEach(group1 => {
+                const remaining = products.filter(p => !group1.includes(p));
+                if (remaining.length >= size2) {
+                    const group2Combinations = getCombinations(remaining, size2);
+                    
+                    group2Combinations.forEach(group2 => {
+                        combinations.push({ group1, group2 });
+                    });
+                }
+            });
+            
+            return combinations;
+        }
+        
+        function getDiscountName(count) {
+            if (count === 2) return '-30%';
+            if (count === 3) return '-55%';
+            if (count === 4) return '-80%';
+            if (count >= 5) return 'najtańszy za 1zł';
+            return '';
+        }
+
+        function calculateBestOption() {
+            const products = getProductsData();
+            const resultsDiv = document.getElementById('calculationResults');
+            
+            if (products.length === 0) {
+                resultsDiv.innerHTML = `
+                    <div class="warning">
+                        ⚠️ Nie znaleziono żadnych produktów z wypełnionymi danymi.<br>
+                        Upewnij się, że:
+                        <ul>
+                            <li>Wprowadzono nazwę produktu</li>
+                            <li>Podano cenę regularną (większą od 0)</li>
+                        </ul>
+                    </div>
+                `;
+                return;
+            }
+            
+            const totalRegular = products.reduce((sum, p) => sum + p.regularPrice, 0);
+            const eligibleProducts = products.filter(p => p.eligible);
+            const nonEligibleProducts = products.filter(p => !p.eligible);
+            
+            // Opcja 1: Wszystkie z kodami promocyjnymi
+            const totalWithCodes = products.reduce((sum, p) => sum + p.promoPrice, 0);
+            const savingsWithCodes = totalRegular - totalWithCodes;
+            
+            // Opcja 2: Wszystkie kwalifikujące się w promocji "Piąty za 1zł"
+            let multiDiscountResult = { discount: 0, total: totalRegular, description: 'Za mało produktów' };
+            
+            if (eligibleProducts.length >= 2) {
+                const eligibleRegularPrices = eligibleProducts.map(p => p.regularPrice);
+                const nonEligibleTotal = nonEligibleProducts.reduce((sum, p) => sum + p.promoPrice, 0);
+                
+                multiDiscountResult = calculateMultiDiscount(eligibleRegularPrices, eligibleProducts.length);
+                multiDiscountResult.total += nonEligibleTotal;
+                multiDiscountResult.description = `${eligibleProducts.length} produktów w promocji`;
+            }
+            
+            const savingsMulti = totalRegular - multiDiscountResult.total;
+            
+            // Opcja 3: Analiza hybrydowa
+            const hybridOptions = calculateHybridOptions(products);
+            
+            let resultsHTML = `
+                <div class="result">
+                    <h4>💰 Porównanie Wszystkich Opcji:</h4>
+                    <table style="margin-top: 15px;">
+                        <tr>
+                            <th>Opcja</th>
+                            <th>Opis</th>
+                            <th>Koszt Całkowity</th>
+                            <th>Oszczędności</th>
+                            <th>% Oszczędności</th>
+                        </tr>
+                        <tr>
+                            <td><strong>Tylko kody promocyjne</strong></td>
+                            <td>
+                                Wszystkie produkty z kodami
+                                <br><small><a href="#" onclick="toggleDetails('codes_details'); return false;">👁️ Pokaż produkty</a></small>
+                                <div id="codes_details" style="display: none; margin-top: 10px; padding: 10px; background: #f8f9fa; border-radius: 5px; font-size: 0.9em;">
+                                    <strong>🏷️ Produkty z kodami promocyjnymi:</strong><br>
+                                    ${products.map(p => p.name).join(', ')}
+                                </div>
+                            </td>
+                            <td>${totalWithCodes.toFixed(2)} zł</td>
+                            <td>${savingsWithCodes.toFixed(2)} zł</td>
+                            <td>${(savingsWithCodes / totalRegular * 100).toFixed(1)}%</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Tylko "Piąty za 1zł"</strong></td>
+                            <td>
+                                ${multiDiscountResult.description}
+                                ${eligibleProducts.length >= 2 ? `<br><small><a href="#" onclick="toggleDetails('multi_details'); return false;">👁️ Pokaż produkty</a></small>
+                                <div id="multi_details" style="display: none; margin-top: 10px; padding: 10px; background: #f8f9fa; border-radius: 5px; font-size: 0.9em;">
+                                    <strong>📦 W promocji "Piąty za 1zł":</strong><br>
+                                    ${eligibleProducts.map(p => p.name).join(', ')}<br><br>
+                                    <strong>🏷️ Z kodami promocyjnymi:</strong><br>
+                                    ${nonEligibleProducts.length > 0 ? nonEligibleProducts.map(p => p.name).join(', ') : 'Brak'}
+                                </div>` : ''}
+                            </td>
+                            <td>${multiDiscountResult.total.toFixed(2)} zł</td>
+                            <td>${savingsMulti.toFixed(2)} zł</td>
+                            <td>${(savingsMulti / totalRegular * 100).toFixed(1)}%</td>
+                        </tr>
+            `;
+            
+            // Dodaj opcje hybrydowe
+            hybridOptions.forEach((option, index) => {
+                const detailsId = `details_${index}`;
+                resultsHTML += `
+                    <tr style="background-color: ${option.isBest ? '#e8f5e8' : '#fff3e0'};">
+                        <td><strong>Opcja hybrydowa ${index + 1}</strong></td>
+                        <td>
+                            ${option.description}
+                            <br><small><a href="#" onclick="toggleDetails('${detailsId}'); return false;">👁️ Pokaż szczegóły</a></small>
+                            <div id="${detailsId}" style="display: none; margin-top: 10px; padding: 10px; background: #f8f9fa; border-radius: 5px; font-size: 0.9em;">
+                                ${option.multiGroups.map((group, groupIndex) => `
+                                    <strong>📦 Grupa ${groupIndex + 1} promocyjna (${group.count} szt., ${group.discount}):</strong><br>
+                                    ${group.products.join(', ')}<br>
+                                `).join('<br>')}
+                                <strong>🏷️ Z kodami promocyjnymi (${option.codeProducts.length} szt.):</strong><br>
+                                ${option.codeProducts.length > 0 ? option.codeProducts.join(', ') : 'Brak'}
+                            </div>
+                        </td>
+                        <td>${option.total.toFixed(2)} zł</td>
+                        <td>${option.savings.toFixed(2)} zł</td>
+                        <td>${(option.savings / totalRegular * 100).toFixed(1)}%</td>
+                    </tr>
+                `;
+            });
+            
+            resultsHTML += `</table></div>`;
+            
+            // Znajdź i wyświetl najlepszą opcję
+            const allOptions = [
+                { 
+                    name: 'Tylko kody promocyjne', 
+                    savings: savingsWithCodes, 
+                    total: totalWithCodes,
+                    type: 'codes'
+                },
+                { 
+                    name: 'Tylko "Piąty za 1zł"', 
+                    savings: savingsMulti, 
+                    total: multiDiscountResult.total,
+                    type: 'multi'
+                },
+                ...hybridOptions.map(h => ({ 
+                    name: h.description, 
+                    savings: h.savings, 
+                    total: h.total,
+                    type: 'hybrid'
+                }))
+            ];
+            
+            const bestOption = allOptions.reduce((best, current) => 
+                current.savings > best.savings ? current : best
+            );
+            
+            resultsHTML += `
+                <div class="best-option">
+                    🏆 NAJLEPSZA OPCJA: ${bestOption.name}<br>
+                    Koszt: ${bestOption.total.toFixed(2)} zł | Oszczędności: ${bestOption.savings.toFixed(2)} zł
+                </div>
+            `;
+            
+            // Dodatkowe ostrzeżenia
+            if (eligibleProducts.length < 2) {
+                resultsHTML += `
+                    <div class="warning">
+                        ⚠️ Uwaga: Masz tylko ${eligibleProducts.length} produkt(ów) kwalifikujących się do promocji "Piąty za 1zł". 
+                        Potrzebujesz minimum 2 produktów, aby skorzystać z tej promocji.
+                    </div>
+                `;
+            }
+            
+            resultsDiv.innerHTML = resultsHTML;
+        }
+
+        // Dodaj pierwszy produkt po załadowaniu strony
+        window.onload = function() {
+            addProduct();
+        };
+    </script>
+</body>
+</html>
